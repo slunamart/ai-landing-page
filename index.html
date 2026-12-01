@@ -3,192 +3,1152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Landing Page</title>
+  <title>Cómo funciona Bitcoin: el whitepaper explicado</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --text: #1f2328;
-      --muted: #59636e;
-      --border: #d1d9e0;
-      --code-bg: #f6f8fa;
-      --link: #0969da;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1117;
-        --text: #e6edf3;
-        --muted: #9198a1;
-        --border: #3d444d;
-        --code-bg: #151b23;
-        --link: #4493f8;
-      }
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1e222b;
+      --line: #2c323d;
+      --text: #e8e6e3;
+      --muted: #9aa0a6;
+      --accent: #f7931a;
+      --accent-soft: rgba(247, 147, 26, .14);
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, .14);
+      --bad: #f85149;
+      --bad-soft: rgba(248, 81, 73, .14);
+      --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
+      font-family: var(--sans);
+      font-size: clamp(15px, 1.15vw + 6px, 20px);
+      line-height: 1.55;
+      overflow: hidden;
     }
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+    a { color: var(--accent); }
+    code, .mono { font-family: var(--mono); font-size: .9em; }
+    code { background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+
+    /* ---------- Slides ---------- */
+    .deck { position: fixed; inset: 0 0 56px 0; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(1.2rem, 4vh, 3rem) clamp(1.2rem, 6vw, 6rem);
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
     }
-    h1, h2 {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: .3em;
+    .slide.active { display: flex; animation: fade .25s ease-out; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .slide > * { max-width: 1150px; width: 100%; margin-left: auto; margin-right: auto; }
+    .kicker {
+      color: var(--accent); font-family: var(--mono); font-size: .8em;
+      letter-spacing: .06em; text-transform: uppercase; margin: 0 auto .3rem;
     }
-    h1 { font-size: 2.2rem; }
-    h2 { font-size: 1.5rem; margin-top: 2.2rem; }
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
-    hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
-    code {
-      background: var(--code-bg);
-      padding: .15em .4em;
-      border-radius: 6px;
-      font-size: .9em;
-      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    h1, h2, h3 { line-height: 1.2; margin-top: 0; }
+    h1 { font-size: 2.6em; margin-bottom: .4em; }
+    h2 { font-size: 1.75em; margin-bottom: .7em; }
+    h3 { font-size: 1.05em; margin-bottom: .4em; color: var(--accent); }
+    p { margin: 0 auto .8em; }
+    ul, ol { margin-top: 0; padding-left: 1.3em; }
+    li { margin-bottom: .35em; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85em; }
+
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; align-items: start; }
+    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    @media (max-width: 850px) { .cols, .cols-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; padding: 1rem 1.2rem;
     }
-    pre {
-      background: var(--code-bg);
-      padding: 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
+    .card > :last-child { margin-bottom: 0; }
+    .card.good { border-color: var(--ok); }
+    .card.warn { border-color: var(--accent); }
+    .quote {
+      border-left: 3px solid var(--accent); padding: .4em 1em; margin: 1em auto;
+      color: var(--muted); font-style: italic;
     }
-    pre code { background: none; padding: 0; }
-    blockquote {
-      margin: 1rem 0;
-      padding: .5rem 1rem;
-      border-left: 4px solid var(--border);
-      color: var(--muted);
+    .quote cite { display: block; font-style: normal; font-size: .8em; margin-top: .3em; }
+    .note {
+      background: var(--accent-soft); border-radius: 8px; padding: .7em 1em; margin-top: 1em;
     }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      margin: 1rem 0;
+    .note > :last-child { margin-bottom: 0; }
+
+    table { border-collapse: collapse; width: 100%; font-size: .9em; }
+    th, td { border-bottom: 1px solid var(--line); padding: .45em .7em; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    svg.diagram { width: 100%; height: auto; display: block; }
+    svg.diagram text { font-family: var(--sans); fill: var(--text); }
+    svg.diagram .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+    svg.diagram .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+    svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#arrowhead); }
+    svg.diagram .arrow-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; marker-end: url(#arrowhead-acc); }
+    svg.diagram .lbl { font-size: 13px; fill: var(--muted); }
+    svg.diagram .t { font-size: 14px; }
+    svg.diagram .tb { font-size: 15px; font-weight: 600; }
+    svg.diagram .mono { font-family: var(--mono); font-size: 12px; }
+
+    /* ---------- Interactive bits ---------- */
+    input[type=text], input[type=number], textarea, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      border-radius: 6px; padding: .45em .6em; font: inherit; font-size: .9em; width: 100%;
     }
-    th, td {
-      border: 1px solid var(--border);
-      padding: .5rem .8rem;
-      text-align: left;
+    textarea { resize: vertical; min-height: 3.2em; font-family: var(--mono); }
+    button {
+      background: var(--accent); color: #1a1206; border: 0; border-radius: 6px;
+      padding: .5em 1em; font: inherit; font-size: .9em; font-weight: 600; cursor: pointer;
     }
-    th { background: var(--code-bg); }
-    ul.tasks { list-style: none; padding-left: 0; }
-    ul.tasks li::before { margin-right: .5rem; }
-    ul.tasks li.done::before { content: "☑"; }
-    ul.tasks li.todo::before { content: "☐"; }
+    button:hover { filter: brightness(1.08); }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    label { display: block; font-size: .8em; color: var(--muted); margin: .6em 0 .25em; }
+    .hash {
+      font-family: var(--mono); font-size: .8em; word-break: break-all;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .45em .6em;
+    }
+    .hash .z { color: var(--ok); font-weight: 700; }
+    .hash .diff { color: var(--accent); }
+    .row { display: flex; gap: .8rem; align-items: end; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    .row > button { flex: 0 0 auto; }
+
+    .chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 950px) { .chain { grid-template-columns: 1fr; } }
+    .block { border: 2px solid var(--ok); background: var(--ok-soft); border-radius: 10px; padding: .8rem 1rem; }
+    .block.invalid { border-color: var(--bad); background: var(--bad-soft); }
+    .block h3 { color: var(--text); display: flex; justify-content: space-between; }
+    .block .status { font-size: .8em; font-weight: 600; color: var(--ok); }
+    .block.invalid .status { color: var(--bad); }
+
+    .header-bytes { display: flex; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); margin: .5rem 0 1rem; }
+    .header-bytes div {
+      padding: .6em .4em; font-size: .78em; text-align: center; border-right: 1px solid var(--line);
+      background: var(--surface); overflow: hidden;
+    }
+    .header-bytes div:last-child { border-right: 0; }
+    .header-bytes div b { display: block; font-family: var(--mono); color: var(--accent); }
+    .header-bytes .hl { background: var(--accent-soft); }
+
+    .agenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .6rem; list-style: none; padding: 0; counter-reset: ag; }
+    .agenda li { counter-increment: ag; margin: 0; }
+    .agenda a {
+      display: block; padding: .6em .9em; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 8px; color: var(--text); text-decoration: none;
+    }
+    .agenda a::before { content: counter(ag, decimal-leading-zero); color: var(--accent); font-family: var(--mono); margin-right: .7em; }
+    .agenda a:hover { border-color: var(--accent); }
+
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .6em 1em; margin-bottom: .6rem; }
+    details summary { cursor: pointer; font-weight: 600; }
+    details[open] summary { margin-bottom: .5em; color: var(--accent); }
+
+    .steps { counter-reset: st; list-style: none; padding: 0; }
+    .steps li { counter-increment: st; position: relative; padding-left: 2.3em; margin-bottom: .6em; }
+    .steps li::before {
+      content: counter(st); position: absolute; left: 0; top: .05em; width: 1.6em; height: 1.6em;
+      border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+      font-weight: 700; font-size: .9em; display: grid; place-items: center;
+    }
+
+    .formula {
+      font-family: "Cambria Math", "Latin Modern Math", Georgia, serif; font-size: 1.1em;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      padding: .7em 1em; text-align: center; margin: .6em 0 1em; overflow-x: auto;
+    }
+
+    .title-slide { justify-content: center; }
+    .title-slide h1 span { color: var(--accent); }
+    .btc-logo { width: 84px; height: 84px; margin: 0 0 1.2rem; }
+
+    /* ---------- Navigation bar ---------- */
+    .bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
+      display: flex; align-items: center; gap: 1rem; padding: 0 1.2rem;
+      background: var(--surface); border-top: 1px solid var(--line); font-size: .85rem;
+    }
+    .bar .progress { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .bar .progress div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+    .bar button { padding: .35em .8em; }
+    .bar .counter { font-family: var(--mono); color: var(--muted); min-width: 4.5em; text-align: center; }
+    .bar .title { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; }
+    @media (max-width: 700px) { .bar .title { display: none; } }
+
+    @media print {
+      body { overflow: visible; background: #fff; color: #000; }
+      .deck { position: static; }
+      .slide { display: flex !important; position: relative; page-break-after: always; min-height: 100vh; }
+      .bar { display: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>AI Landing Page</h1>
 
-    <p>
-      Landing page estática para presentar <strong>[Nombre del producto]</strong>,
-      una herramienta de IA que [qué hace en una frase: p. ej. "resume documentos largos en segundos"].
-    </p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/>
+    </marker>
+    <marker id="arrowhead-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f7931a"/>
+    </marker>
+  </defs>
+</svg>
 
-    <p>
-      🔗 <strong>Demo en vivo:</strong>
-      <a href="https://TU-USUARIO.github.io/ai-landing-page/">https://TU-USUARIO.github.io/ai-landing-page/</a>
-    </p>
+<main class="deck" id="deck">
 
-    <p><img src="./assets/screenshot.png" alt="Captura de la landing"></p>
+  <!-- 1 ─────────────────────────────────────────── -->
+  <section class="slide title-slide" data-title="Portada">
+    <div>
+      <svg class="btc-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#f7931a"/>
+        <text x="32" y="45" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" font-family="Arial" transform="rotate(14 32 32)">₿</text>
+      </svg>
+      <p class="kicker" style="margin-left:0">Informática · 4º curso</p>
+      <h1>Cómo funciona <span>Bitcoin</span><br>por dentro</h1>
+      <p class="muted" style="margin-left:0; max-width: 46em">
+        Un recorrido por <em>«Bitcoin: A Peer-to-Peer Electronic Cash System»</em>
+        (Satoshi Nakamoto, 2008): qué problema resuelve, qué piezas usa
+        (hashes, firmas, prueba de trabajo, árboles de Merkle) y por qué es seguro.
+      </p>
+      <p style="margin-left:0">
+        📄 <a href="./bitcoin.pdf" target="_blank" rel="noopener">Abrir el whitepaper original (PDF, 9 páginas)</a>
+      </p>
+      <p class="muted small" style="margin-left:0">Usa ← → o espacio para avanzar · Inicio / Fin para saltar</p>
+    </div>
+  </section>
 
-    <hr>
+  <!-- 2 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Índice">
+    <p class="kicker">Índice</p>
+    <h2>Lo que vamos a ver</h2>
+    <ol class="agenda" id="agenda"></ol>
+    <p class="muted small" style="margin-top:1rem">Cada diapositiva indica la sección (§) del whitepaper en la que se basa, para que puedas ir a leer el original.</p>
+  </section>
 
-    <h2>✨ Características</h2>
-    <ul>
-      <li><strong>Diseño responsive</strong>: se adapta a móvil, tablet y escritorio.</li>
-      <li><strong>Sin dependencias</strong>: HTML, CSS y JavaScript puros, sin frameworks ni build.</li>
-      <li><strong>Rápida</strong>: carga en menos de 1 s y obtiene una buena puntuación en Lighthouse.</li>
-      <li><strong>Modo claro / oscuro</strong> según la preferencia del sistema.</li>
-      <li><strong>Formulario de contacto</strong> (vía <a href="https://formspree.io">Formspree</a> o similar).</li>
-    </ul>
+  <!-- 3 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="El problema">
+    <p class="kicker">§1 · Introducción</p>
+    <h2>El problema: el dinero digital se puede copiar</h2>
+    <div class="cols">
+      <div>
+        <p>Una moneda digital no es más que <strong>bits</strong>. Si te envío un fichero que «vale 1 €», nada me impide quedarme una copia y enviárselo también a otra persona. Esto es el <strong>problema del doble gasto</strong> (<em>double spending</em>).</p>
+        <p>La solución clásica es un <strong>tercero de confianza</strong> (un banco, PayPal, Visa) que mantiene <em>el</em> registro de saldos y decide qué pago llegó primero.</p>
+        <p>Nakamoto señala sus costes:</p>
+        <ul>
+          <li>Las transacciones son <strong>reversibles</strong> → el comerciante desconfía y pide más datos.</li>
+          <li>La mediación cuesta dinero → no son viables los <strong>micropagos</strong>.</li>
+          <li>Un punto central de control y de fallo.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="quote">
+          «What is needed is an electronic payment system based on <strong>cryptographic proof instead of trust</strong>, allowing any two willing parties to transact directly with each other without the need for a trusted third party.»
+          <cite>— Bitcoin whitepaper, §1</cite>
+        </div>
+        <div class="card warn">
+          <h3>El reto técnico, en una frase</h3>
+          <p>Conseguir que miles de nodos que <strong>no se conocen ni se fían entre sí</strong> se pongan de acuerdo en <strong>un único orden</strong> de las transacciones, sin autoridad central.</p>
+          <p class="muted small">Es una variante del problema de los generales bizantinos, con el añadido de que cualquiera puede crear identidades falsas (ataque Sybil).</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <h2>🗂️ Estructura del proyecto</h2>
-<pre><code>ai-landing-page/
-├── index.html          # Página principal
-├── css/
-│   └── style.css       # Estilos
-├── js/
-│   └── main.js         # Interacciones (menú, scroll, formulario)
-├── assets/
-│   ├── logo.svg
-│   ├── favicon.ico
-│   └── screenshot.png
-├── .nojekyll           # Evita que GitHub Pages procese el sitio con Jekyll
-└── README.md</code></pre>
+  <!-- 4 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Herramientas criptográficas">
+    <p class="kicker">Prerrequisitos</p>
+    <h2>Las dos herramientas criptográficas</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>1 · Función hash: SHA-256</h3>
+        <p>Toma cualquier entrada y devuelve 256 bits. Propiedades que usaremos:</p>
+        <ul>
+          <li><strong>Determinista</strong> y rápida de calcular.</li>
+          <li><strong>Resistente a preimagen</strong>: dado <code>h</code>, no sabes encontrar <code>x</code> con <code>H(x)=h</code> salvo por fuerza bruta.</li>
+          <li><strong>Resistente a colisiones</strong>.</li>
+          <li><strong>Efecto avalancha</strong>: cambiar 1 bit cambia ~50 % de la salida.</li>
+        </ul>
+        <label for="hashIn">Prueba: escribe algo y cambia una sola letra</label>
+        <input type="text" id="hashIn" value="Hola, Bitcoin">
+        <label>SHA-256</label>
+        <div class="hash" id="hashOut"></div>
+      </div>
+      <div class="card">
+        <h3>2 · Firma digital: ECDSA (secp256k1)</h3>
+        <p>Criptografía asimétrica sobre curva elíptica:</p>
+        <ul>
+          <li><strong>Clave privada</strong> <code>k</code>: un número aleatorio de 256 bits. Solo la conoce el dueño.</li>
+          <li><strong>Clave pública</strong> <code>K = k·G</code> (multiplicación escalar de un punto de la curva). Fácil en un sentido, inviable al revés (logaritmo discreto).</li>
+          <li><strong>Firmar</strong> <code>sig = Sign(k, m)</code>; <strong>verificar</strong> <code>Verify(K, m, sig)</code>.</li>
+        </ul>
+        <p>Una <strong>dirección</strong> Bitcoin es, esencialmente, un hash de la clave pública (<code>RIPEMD160(SHA256(K))</code> + codificación).</p>
+        <div class="note small">En Bitcoin <strong>no hay cuentas ni usuarios</strong>: «tener bitcoins» significa conocer una clave privada capaz de firmar para gastarlos.</div>
+      </div>
+    </div>
+  </section>
 
-    <h2>🚀 Ver en local</h2>
-    <p>
-      No hace falta instalar nada. Clona el repo y abre <code>index.html</code>, o levanta un servidor
-      local para que las rutas se comporten igual que en producción:
-    </p>
-<pre><code>git clone https://github.com/TU-USUARIO/ai-landing-page.git
-cd ai-landing-page
+  <!-- 5 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Transacciones">
+    <p class="kicker">§2 · Transactions</p>
+    <h2>Una moneda es una cadena de firmas digitales</h2>
+    <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="Cadena de transacciones firmadas">
+      <!-- tx boxes -->
+      <g>
+        <rect class="box" x="20" y="20" width="240" height="150" rx="10"/>
+        <text class="tb" x="140" y="45" text-anchor="middle">Transacción 1</text>
+        <rect class="box-acc" x="40" y="60" width="200" height="40" rx="6"/>
+        <text class="t" x="140" y="85" text-anchor="middle">Clave pública de Alice</text>
+        <rect class="box" x="40" y="115" width="200" height="40" rx="6"/>
+        <text class="t" x="140" y="140" text-anchor="middle">Firma del dueño anterior</text>
+      </g>
+      <g>
+        <rect class="box" x="330" y="20" width="240" height="150" rx="10"/>
+        <text class="tb" x="450" y="45" text-anchor="middle">Transacción 2</text>
+        <rect class="box-acc" x="350" y="60" width="200" height="40" rx="6"/>
+        <text class="t" x="450" y="85" text-anchor="middle">Clave pública de Bob</text>
+        <rect class="box" x="350" y="115" width="200" height="40" rx="6"/>
+        <text class="t" x="450" y="140" text-anchor="middle">Firma de Alice</text>
+      </g>
+      <g>
+        <rect class="box" x="640" y="20" width="240" height="150" rx="10"/>
+        <text class="tb" x="760" y="45" text-anchor="middle">Transacción 3</text>
+        <rect class="box-acc" x="660" y="60" width="200" height="40" rx="6"/>
+        <text class="t" x="760" y="85" text-anchor="middle">Clave pública de Carol</text>
+        <rect class="box" x="660" y="115" width="200" height="40" rx="6"/>
+        <text class="t" x="760" y="140" text-anchor="middle">Firma de Bob</text>
+      </g>
+      <!-- arrows -->
+      <path class="arrow" d="M260 95 C 300 95, 310 135, 348 135"/>
+      <path class="arrow" d="M570 95 C 610 95, 620 135, 658 135"/>
+      <text class="lbl" x="295" y="190" text-anchor="middle">Alice firma: hash(tx 1) + clave de Bob</text>
+      <text class="lbl" x="605" y="215" text-anchor="middle">Bob firma: hash(tx 2) + clave de Carol</text>
+      <text class="lbl" x="140" y="200" text-anchor="middle">Verificable por cualquiera</text>
+      <text class="lbl" x="140" y="218" text-anchor="middle">con la clave pública de Alice</text>
+    </svg>
+    <div class="cols">
+      <div>
+        <p>Para transferir, el dueño actual <strong>firma</strong> el hash de la transacción anterior junto con la clave pública del siguiente dueño, y lo añade al final. Cualquiera puede verificar toda la cadena de propiedad.</p>
+      </div>
+      <div class="card warn">
+        <h3>Lo que la firma NO resuelve</h3>
+        <p>Alice puede firmar <em>dos</em> transacciones distintas que gastan la misma moneda (una a Bob, otra a Carol). Ambas son criptográficamente válidas. Para saber cuál vale hace falta saber <strong>cuál fue primero</strong>: necesitamos un <strong>historial público y ordenado</strong> aceptado por la mayoría.</p>
+      </div>
+    </div>
+  </section>
 
-# Opción A: Python
-python -m http.server 8000
+  <!-- 6 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Modelo UTXO">
+    <p class="kicker">§9 · Combining and Splitting Value</p>
+    <h2>Entradas, salidas y cambio: el modelo UTXO</h2>
+    <div class="cols">
+      <div>
+        <p>Bitcoin no guarda saldos. Guarda <strong>salidas no gastadas</strong> (<em>Unspent Transaction Outputs</em>). Piensa en billetes de importes arbitrarios:</p>
+        <ul>
+          <li>Cada <strong>entrada</strong> referencia una salida previa (<code>txid:índice</code>) y aporta la firma que la desbloquea.</li>
+          <li>Cada <strong>salida</strong> fija un importe y una condición de gasto (p. ej. «quien firme con la clave de Bob»).</li>
+          <li>Una salida se gasta <strong>entera</strong>: lo que sobra vuelve como <strong>cambio</strong> a una dirección tuya.</li>
+          <li><strong>Comisión</strong> = Σ entradas − Σ salidas. Se la queda el minero.</li>
+        </ul>
+        <p class="muted small">Tu «saldo» es lo que calcula tu cartera sumando las UTXO que tus claves pueden gastar. Contrasta con el modelo de <em>cuentas</em> de Ethereum.</p>
+      </div>
+      <div class="card">
+        <h3>Ejemplo: Alice paga 0,7 BTC a Bob</h3>
+        <table>
+          <tr><th>Entradas (UTXO de Alice)</th><th class="num">BTC</th></tr>
+          <tr><td class="mono">a3f1…:0</td><td class="num">0,5000</td></tr>
+          <tr><td class="mono">9c07…:1</td><td class="num">0,3000</td></tr>
+          <tr><th>Total entradas</th><th class="num">0,8000</th></tr>
+        </table>
+        <table style="margin-top:.8rem">
+          <tr><th>Salidas</th><th class="num">BTC</th></tr>
+          <tr><td>→ Bob</td><td class="num">0,7000</td></tr>
+          <tr><td>→ Alice (cambio, dirección nueva)</td><td class="num">0,0995</td></tr>
+          <tr><th>Total salidas</th><th class="num">0,7995</th></tr>
+          <tr><td style="color:var(--accent)">Comisión implícita</td><td class="num" style="color:var(--accent)">0,0005</td></tr>
+        </table>
+        <p class="small muted" style="margin-top:.8rem">Validar una tx = comprobar que cada entrada existe en el conjunto UTXO, que la firma es correcta y que Σ entradas ≥ Σ salidas. Un doble gasto es simplemente intentar consumir una UTXO que ya no está.</p>
+      </div>
+    </div>
+  </section>
 
-# Opción B: Node
-npx serve .</code></pre>
-    <p>Después abre <a href="http://localhost:8000">http://localhost:8000</a>.</p>
+  <!-- 7 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Timestamp server">
+    <p class="kicker">§3 · Timestamp Server</p>
+    <h2>Ordenar en el tiempo: el servidor de sellos de tiempo</h2>
+    <svg class="diagram" viewBox="0 0 900 200" role="img" aria-label="Cadena de bloques enlazados por hash">
+      <g>
+        <rect class="box" x="20" y="30" width="230" height="130" rx="10"/>
+        <text class="tb" x="135" y="58" text-anchor="middle">Bloque N−1</text>
+        <rect class="box-acc" x="40" y="72" width="190" height="32" rx="6"/>
+        <text class="t" x="135" y="93" text-anchor="middle">hash del bloque N−2</text>
+        <text class="lbl" x="135" y="132" text-anchor="middle">tx · tx · tx · …</text>
+      </g>
+      <g>
+        <rect class="box" x="335" y="30" width="230" height="130" rx="10"/>
+        <text class="tb" x="450" y="58" text-anchor="middle">Bloque N</text>
+        <rect class="box-acc" x="355" y="72" width="190" height="32" rx="6"/>
+        <text class="t" x="450" y="93" text-anchor="middle">hash del bloque N−1</text>
+        <text class="lbl" x="450" y="132" text-anchor="middle">tx · tx · tx · …</text>
+      </g>
+      <g>
+        <rect class="box" x="650" y="30" width="230" height="130" rx="10"/>
+        <text class="tb" x="765" y="58" text-anchor="middle">Bloque N+1</text>
+        <rect class="box-acc" x="670" y="72" width="190" height="32" rx="6"/>
+        <text class="t" x="765" y="93" text-anchor="middle">hash del bloque N</text>
+        <text class="lbl" x="765" y="132" text-anchor="middle">tx · tx · tx · …</text>
+      </g>
+      <path class="arrow-acc" d="M353 88 L 252 88"/>
+      <path class="arrow-acc" d="M668 88 L 567 88"/>
+      <text class="lbl" x="450" y="190" text-anchor="middle">Cada bloque «apunta» al anterior incluyendo su hash</text>
+    </svg>
+    <div class="cols">
+      <div>
+        <p>Se agrupan transacciones en <strong>bloques</strong>, se calcula su hash y se publica. El hash prueba que esos datos <strong>existían</strong> en ese momento (si no, no podrías haberlos hasheado).</p>
+        <p>Cada bloque incluye el hash del anterior → se forma una <strong>cadena</strong>. Es una lista enlazada donde los «punteros» son hashes.</p>
+      </div>
+      <div class="card">
+        <h3>Consecuencia clave</h3>
+        <p>Modificar una transacción del bloque N−1 cambia su hash → el bloque N ya no apunta a él → hay que rehacer N, N+1, … hasta el final. <strong>Cada bloque nuevo refuerza a todos los anteriores.</strong></p>
+        <p class="muted small">Pero recalcular hashes es barato. Para que sea <em>caro</em> reescribir la historia necesitamos la siguiente pieza.</p>
+      </div>
+    </div>
+  </section>
 
-    <h2>🌐 Despliegue en GitHub Pages</h2>
-    <ol>
-      <li>Ve a <strong>Settings → Pages</strong>.</li>
-      <li>En <em>Source</em> elige <strong>Deploy from a branch</strong> → rama <code>main</code> → carpeta <code>/ (root)</code>.</li>
-      <li>Guarda. En uno o dos minutos la web estará en <code>https://TU-USUARIO.github.io/ai-landing-page/</code>.</li>
-    </ol>
-    <p>Cada <code>git push</code> a <code>main</code> vuelve a publicar la web automáticamente.</p>
-    <blockquote>
-      <strong>Nota:</strong> usa rutas relativas (<code>./css/style.css</code>) y no absolutas
-      (<code>/css/style.css</code>), porque el sitio cuelga de <code>/ai-landing-page/</code>
-      y no de la raíz del dominio.
-    </blockquote>
+  <!-- 8 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Proof-of-Work">
+    <p class="kicker">§4 · Proof-of-Work</p>
+    <h2>Prueba de trabajo: hacer que escribir un bloque cueste</h2>
+    <div class="cols">
+      <div>
+        <p>Inspirado en <strong>Hashcash</strong> (Adam Back, 1997, anti-spam). El bloque incluye un campo <strong>nonce</strong>; el minero lo va incrementando hasta que:</p>
+        <div class="formula">SHA-256(SHA-256(cabecera)) &lt; objetivo</div>
+        <ul>
+          <li>Como el hash es impredecible, la única estrategia es <strong>fuerza bruta</strong>.</li>
+          <li>Exigir <em>k</em> ceros hexadecimales al principio ⇒ en media 16<sup><em>k</em></sup> intentos.</li>
+          <li><strong>Asimetría</strong>: encontrar el nonce cuesta millones de intentos; <strong>verificarlo cuesta un único hash</strong>.</li>
+        </ul>
+        <p class="muted small">Hoy la red calcula del orden de 10<sup>20</sup>–10<sup>21</sup> hashes por segundo y el hash de un bloque válido empieza por ~19–20 ceros hexadecimales.</p>
+      </div>
+      <div class="card">
+        <h3>Demo: mina tú un bloque</h3>
+        <label for="powData">Datos del bloque</label>
+        <textarea id="powData">Alice paga 0,7 BTC a Bob</textarea>
+        <div class="row">
+          <div>
+            <label for="powDiff">Dificultad (ceros hex)</label>
+            <select id="powDiff">
+              <option value="1">1 (~16 intentos)</option>
+              <option value="2">2 (~256)</option>
+              <option value="3">3 (~4 096)</option>
+              <option value="4" selected>4 (~65 536)</option>
+              <option value="5">5 (~1 millón)</option>
+            </select>
+          </div>
+          <button id="powBtn">⛏ Minar</button>
+        </div>
+        <label>Nonce · intentos · tiempo</label>
+        <div class="hash" id="powStats">—</div>
+        <label>Hash resultante</label>
+        <div class="hash" id="powHash">—</div>
+        <p class="muted small" style="margin-top:.6rem">Simplificado: aquí se hashea <code>datos + nonce</code> con un solo SHA-256 en JavaScript. Cada ★ cero extra multiplica el trabajo por 16.</p>
+      </div>
+    </div>
+  </section>
 
-    <h2>🎨 Personalización</h2>
+  <!-- 9 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Demo: cadena inmutable">
+    <p class="kicker">§3 + §4 · Juntando las piezas</p>
+    <h2>Demo: intenta modificar la historia</h2>
+    <p>Tres bloques ya minados (objetivo: hash con <strong>3 ceros</strong>). Cambia el texto del <strong>bloque 1</strong> y observa qué pasa con los siguientes. Para «arreglarlo» tendrás que volver a minar <em>todos</em> los bloques posteriores.</p>
+    <div class="chain" id="chain"></div>
+    <div class="note small">
+      En la red real, mientras tú re-minas los bloques antiguos, los nodos honestos siguen añadiendo bloques nuevos al final. Para que tu versión gane tendrías que <strong>alcanzarles y superarles</strong>: por eso la seguridad depende de que la mayoría de la potencia de cálculo sea honesta (lo cuantificamos en §11).
+    </div>
+  </section>
+
+  <!-- 10 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Consenso">
+    <p class="kicker">§4 · Proof-of-Work (cont.)</p>
+    <h2>Consenso: la cadena con más trabajo gana</h2>
+    <div class="cols-3">
+      <div class="card">
+        <h3>Un CPU, un voto</h3>
+        <p>¿Por qué no votar por mayoría de nodos? Porque crear miles de identidades/IPs falsas es gratis (<strong>ataque Sybil</strong>).</p>
+        <p>Con PoW, el «voto» se mide en <strong>trabajo computacional</strong>, un recurso físico que no se puede falsificar.</p>
+      </div>
+      <div class="card">
+        <h3>Regla de la cadena más larga</h3>
+        <p>La decisión de la mayoría es la cadena con <strong>más trabajo acumulado</strong> (en la práctica: Σ dificultad, no nº de bloques).</p>
+        <p>Si la mayoría de la potencia es honesta, su cadena crece más rápido que cualquier cadena alternativa.</p>
+      </div>
+      <div class="card">
+        <h3>Ajuste de dificultad</h3>
+        <p>Objetivo: <strong>1 bloque cada ~10 min</strong>, aunque entren o salgan mineros.</p>
+        <p>Cada <strong>2016 bloques</strong> (~2 semanas) cada nodo recalcula:</p>
+        <p class="mono small">objetivo' = objetivo × (tiempo real / 20 160 min)</p>
+        <p class="muted small">Acotado a un factor ×4 por ajuste. Más hashrate ⇒ objetivo más pequeño ⇒ más difícil.</p>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Idea central del paper:</strong> la PoW convierte el problema «¿quién decide el orden?» en «¿quién ha gastado más energía construyendo esta historia?». Reescribir el pasado exige rehacer todo ese trabajo.
+    </div>
+  </section>
+
+  <!-- 11 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Anatomía de un bloque">
+    <p class="kicker">Detalle de implementación</p>
+    <h2>Anatomía de un bloque</h2>
+    <p>Lo que se hashea en la prueba de trabajo es solo la <strong>cabecera</strong>, de exactamente <strong>80 bytes</strong>:</p>
+    <div class="header-bytes" aria-label="Campos de la cabecera de bloque">
+      <div style="flex:4"><b>4 B</b>version</div>
+      <div style="flex:32" class="hl"><b>32 B</b>hash bloque anterior</div>
+      <div style="flex:32" class="hl"><b>32 B</b>raíz de Merkle</div>
+      <div style="flex:4"><b>4 B</b>time</div>
+      <div style="flex:4"><b>4 B</b>bits</div>
+      <div style="flex:4"><b>4 B</b>nonce</div>
+    </div>
+    <div class="cols">
+      <div>
+        <table>
+          <tr><th>Campo</th><th>Para qué sirve</th></tr>
+          <tr><td><code>prev hash</code></td><td>Encadena con el bloque anterior (§3).</td></tr>
+          <tr><td><code>merkle root</code></td><td>Resume <em>todas</em> las transacciones en 32 bytes (§7).</td></tr>
+          <tr><td><code>time</code></td><td>Marca de tiempo Unix (con tolerancia).</td></tr>
+          <tr><td><code>bits</code></td><td>Codificación compacta del objetivo de dificultad.</td></tr>
+          <tr><td><code>nonce</code></td><td>Lo que el minero varía (2<sup>32</sup> valores; si se agotan, se cambia el <em>extranonce</em> de la coinbase o el <code>time</code>).</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Cuerpo del bloque</h3>
+        <ol>
+          <li><strong>Transacción coinbase</strong>: no tiene entradas reales; crea bitcoins nuevos y paga al minero (§6).</li>
+          <li>Transacciones normales elegidas del <em>mempool</em> (normalmente las de mayor comisión por byte).</li>
+        </ol>
+        <p class="muted small">Como la raíz de Merkle está en la cabecera, cambiar una sola transacción invalida la PoW del bloque.</p>
+        <p class="muted small">Bloque génesis: 3-ene-2009, con el titular de <em>The Times</em> «Chancellor on brink of second bailout for banks» en su coinbase.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Árbol de Merkle">
+    <p class="kicker">§7 · Reclaiming Disk Space</p>
+    <h2>Árboles de Merkle: resumir miles de transacciones en 32 bytes</h2>
+    <div class="cols">
+      <div>
+        <svg class="diagram" viewBox="0 0 480 300" role="img" aria-label="Árbol de Merkle de cuatro transacciones">
+          <rect class="box-acc" x="170" y="10" width="140" height="40" rx="6"/>
+          <text class="tb" x="240" y="35" text-anchor="middle">Raíz</text>
+          <rect class="box" x="60" y="100" width="140" height="40" rx="6"/>
+          <text class="t" x="130" y="125" text-anchor="middle">H01 = H(H0‖H1)</text>
+          <rect class="box" x="280" y="100" width="140" height="40" rx="6"/>
+          <text class="t" x="350" y="125" text-anchor="middle">H23 = H(H2‖H3)</text>
+          <rect class="box" x="10" y="190" width="100" height="36" rx="6"/>
+          <text class="t" x="60" y="213" text-anchor="middle">H0</text>
+          <rect class="box" x="130" y="190" width="100" height="36" rx="6"/>
+          <text class="t" x="180" y="213" text-anchor="middle">H1</text>
+          <rect class="box" x="250" y="190" width="100" height="36" rx="6"/>
+          <text class="t" x="300" y="213" text-anchor="middle">H2</text>
+          <rect class="box" x="370" y="190" width="100" height="36" rx="6"/>
+          <text class="t" x="420" y="213" text-anchor="middle">H3</text>
+          <text class="lbl" x="60" y="260" text-anchor="middle">Tx0</text>
+          <text class="lbl" x="180" y="260" text-anchor="middle">Tx1</text>
+          <text class="lbl" x="300" y="260" text-anchor="middle">Tx2</text>
+          <text class="lbl" x="420" y="260" text-anchor="middle">Tx3</text>
+          <path class="arrow" d="M60 190 L 120 142"/>
+          <path class="arrow" d="M180 190 L 140 142"/>
+          <path class="arrow" d="M300 190 L 340 142"/>
+          <path class="arrow" d="M420 190 L 360 142"/>
+          <path class="arrow" d="M130 100 L 220 52"/>
+          <path class="arrow" d="M350 100 L 260 52"/>
+          <path class="arrow" d="M60 245 L 60 228"/>
+          <path class="arrow" d="M180 245 L 180 228"/>
+          <path class="arrow" d="M300 245 L 300 228"/>
+          <path class="arrow" d="M420 245 L 420 228"/>
+          <text class="lbl" x="240" y="290" text-anchor="middle">H = doble SHA-256 · si el nº de nodos es impar, se duplica el último</text>
+        </svg>
+      </div>
+      <div>
+        <p>Las transacciones son las hojas; cada nodo interno es el hash de sus dos hijos. Solo la <strong>raíz</strong> va en la cabecera.</p>
+        <h3>Para qué lo usa el paper</h3>
+        <ul>
+          <li><strong>Podar (pruning)</strong>: cuando una tx está enterrada bajo suficientes bloques y todas sus salidas se han gastado, se pueden borrar sus ramas sin romper el hash del bloque.</li>
+          <li><strong>Pruebas de inclusión</strong> de tamaño <strong>O(log n)</strong> (siguiente diapositiva, SPV).</li>
+        </ul>
+        <div class="note small">
+          Cálculo del paper: una cabecera sin transacciones ocupa ~80 bytes; a 1 bloque cada 10 min son <strong>80 × 6 × 24 × 365 ≈ 4,2 MB al año</strong>. Almacenar solo cabeceras es trivial incluso en 2008.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="La red">
+    <p class="kicker">§5 · Network</p>
+    <h2>Cómo funciona la red, paso a paso</h2>
+    <div class="cols">
+      <div>
+        <ol class="steps">
+          <li>Las nuevas transacciones se difunden (<em>broadcast</em>) a todos los nodos.</li>
+          <li>Cada nodo minero recoge transacciones en un bloque candidato.</li>
+          <li>Cada nodo trabaja en encontrar la prueba de trabajo de su bloque.</li>
+          <li>Cuando un nodo la encuentra, difunde el bloque a todos.</li>
+          <li>Los nodos lo aceptan solo si <strong>todas</strong> sus transacciones son válidas y no gastan nada ya gastado.</li>
+          <li>Expresan su aceptación <strong>empezando a minar el siguiente bloque</strong> usando el hash de este como «anterior».</li>
+        </ol>
+        <p class="muted small">La red es P2P «best effort»: los mensajes pueden perderse; si a un nodo le falta un bloque lo pedirá cuando reciba el siguiente.</p>
+      </div>
+      <div>
+        <svg class="diagram" viewBox="0 0 460 210" role="img" aria-label="Bifurcación temporal de la cadena">
+          <rect class="box" x="10" y="85" width="80" height="40" rx="6"/><text class="t" x="50" y="110" text-anchor="middle">100</text>
+          <rect class="box" x="130" y="85" width="80" height="40" rx="6"/><text class="t" x="170" y="110" text-anchor="middle">101</text>
+          <rect class="box-acc" x="250" y="30" width="80" height="40" rx="6"/><text class="t" x="290" y="55" text-anchor="middle">102 A</text>
+          <rect class="box" x="250" y="140" width="80" height="40" rx="6" style="stroke-dasharray:5 4"/><text class="t" x="290" y="165" text-anchor="middle">102 B</text>
+          <rect class="box-acc" x="370" y="30" width="80" height="40" rx="6"/><text class="t" x="410" y="55" text-anchor="middle">103</text>
+          <path class="arrow" d="M128 105 L 92 105"/>
+          <path class="arrow" d="M248 50 L 212 98"/>
+          <path class="arrow" d="M248 160 L 212 112"/>
+          <path class="arrow" d="M368 50 L 332 50"/>
+          <text class="lbl" x="290" y="200" text-anchor="middle">rama huérfana: se abandona</text>
+        </svg>
+        <div class="card">
+          <h3>Bifurcaciones (forks) temporales</h3>
+          <p>Si dos mineros encuentran bloque casi a la vez, la red se divide. Cada nodo trabaja sobre <strong>el primero que recibió</strong> pero guarda el otro. El empate se rompe cuando una rama encuentra el siguiente bloque: todos se pasan a la <strong>más larga</strong>.</p>
+          <p class="muted small">Las tx de la rama abandonada vuelven al mempool. Por eso se esperan varias <strong>confirmaciones</strong> (por convención, 6 ≈ 1 hora).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Incentivos">
+    <p class="kicker">§6 · Incentive</p>
+    <h2>Incentivos: por qué alguien gasta electricidad en esto</h2>
+    <div class="cols">
+      <div>
+        <p>La primera transacción de cada bloque (<strong>coinbase</strong>) crea monedas nuevas para quien lo minó. Esto:</p>
+        <ul>
+          <li>Recompensa a los nodos que dan soporte a la red.</li>
+          <li>Es el <strong>único mecanismo de emisión</strong>: no hay autoridad central que reparta monedas.</li>
+        </ul>
+        <p>Además, el minero cobra las <strong>comisiones</strong> de las tx que incluye. Con el tiempo, cuando la emisión tienda a cero, el sistema puede pasar a financiarse <strong>solo con comisiones</strong>.</p>
+        <div class="quote">
+          «[An attacker] ought to find it more profitable to play by the rules […] than to undermine the system and the validity of his own wealth.»
+          <cite>— §6</cite>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Emisión programada (el halving)</h3>
+        <p class="small">La recompensa se divide entre 2 cada <strong>210 000 bloques</strong> (~4 años):</p>
+        <table>
+          <tr><th>Año</th><th class="num">Bloque</th><th class="num">Recompensa</th></tr>
+          <tr><td>2009</td><td class="num">0</td><td class="num">50 BTC</td></tr>
+          <tr><td>2012</td><td class="num">210 000</td><td class="num">25 BTC</td></tr>
+          <tr><td>2016</td><td class="num">420 000</td><td class="num">12,5 BTC</td></tr>
+          <tr><td>2020</td><td class="num">630 000</td><td class="num">6,25 BTC</td></tr>
+          <tr><td>2024</td><td class="num">840 000</td><td class="num">3,125 BTC</td></tr>
+          <tr><td class="muted">~2028</td><td class="num muted">1 050 000</td><td class="num muted">1,5625 BTC</td></tr>
+        </table>
+        <p class="small" style="margin-top:.7rem">Serie geométrica: 210 000 × 50 × (1 + ½ + ¼ + …) = 210 000 × 100 = <strong>21 millones</strong> BTC como máximo (algo menos por el redondeo a <em>satoshis</em>, 1 BTC = 10<sup>8</sup> sat).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="SPV">
+    <p class="kicker">§8 · Simplified Payment Verification</p>
+    <h2>SPV: verificar pagos sin descargar toda la cadena</h2>
+    <div class="cols">
+      <div>
+        <p>Un cliente ligero (p. ej. una cartera de móvil) solo guarda las <strong>cabeceras</strong> de la cadena con más trabajo. Para comprobar que su transacción está en un bloque, pide a un nodo completo una <strong>rama de Merkle</strong>:</p>
+        <svg class="diagram" viewBox="0 0 480 220" role="img" aria-label="Prueba de Merkle para la transacción 2">
+          <rect class="box-acc" x="170" y="10" width="140" height="36" rx="6"/><text class="t" x="240" y="33" text-anchor="middle">Raíz (en cabecera)</text>
+          <rect class="box" x="60" y="85" width="140" height="36" rx="6" style="stroke:var(--ok)"/><text class="t" x="130" y="108" text-anchor="middle">H01 (me la dan)</text>
+          <rect class="box" x="280" y="85" width="140" height="36" rx="6"/><text class="t" x="350" y="108" text-anchor="middle">H23 (la calculo)</text>
+          <rect class="box" x="250" y="160" width="100" height="36" rx="6"/><text class="t" x="300" y="183" text-anchor="middle">H2 = H(Tx2)</text>
+          <rect class="box" x="370" y="160" width="100" height="36" rx="6" style="stroke:var(--ok)"/><text class="t" x="420" y="183" text-anchor="middle">H3 (me la dan)</text>
+          <path class="arrow" d="M300 160 L 340 123"/>
+          <path class="arrow" d="M420 160 L 360 123"/>
+          <path class="arrow" d="M130 85 L 220 48"/>
+          <path class="arrow" d="M350 85 L 260 48"/>
+          <text class="lbl" x="110" y="183" text-anchor="middle">verde = prueba recibida</text>
+        </svg>
+      </div>
+      <div>
+        <ul>
+          <li>Con <strong>⌈log₂ n⌉</strong> hashes reconstruye la raíz y la compara con la de la cabecera. Para un bloque de 4 000 tx: ~12 hashes (≈ 384 bytes).</li>
+          <li>Ver bloques encima confirma que la red lo ha aceptado.</li>
+        </ul>
+        <div class="card warn">
+          <h3>El precio de la comodidad</h3>
+          <p>SPV es fiable <strong>mientras los nodos honestos controlen la red</strong>. Un atacante con mayoría podría engañarle con transacciones inventadas, porque el cliente no valida las transacciones, solo la PoW.</p>
+          <p class="muted small">El paper propone «alertas» de nodos completos ante bloques inválidos; quien recibe pagos frecuentes debería tener su propio nodo completo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Privacidad">
+    <p class="kicker">§10 · Privacy</p>
+    <h2>Privacidad: pseudónimos, no anonimato</h2>
+    <svg class="diagram" viewBox="0 0 900 190" role="img" aria-label="Modelo de privacidad tradicional frente a Bitcoin">
+      <text class="tb" x="20" y="25">Modelo tradicional</text>
+      <rect class="box" x="20" y="40" width="120" height="40" rx="6"/><text class="t" x="80" y="65" text-anchor="middle">Identidades</text>
+      <rect class="box" x="160" y="40" width="130" height="40" rx="6"/><text class="t" x="225" y="65" text-anchor="middle">Transacciones</text>
+      <rect class="box-acc" x="310" y="40" width="130" height="40" rx="6"/><text class="t" x="375" y="65" text-anchor="middle">Tercero</text>
+      <rect class="box" x="460" y="40" width="120" height="40" rx="6"/><text class="t" x="520" y="65" text-anchor="middle">Contraparte</text>
+      <rect class="box" x="760" y="40" width="120" height="40" rx="6" style="stroke-dasharray:5 4"/><text class="t" x="820" y="65" text-anchor="middle">Público</text>
+      <path class="arrow" d="M140 60 L 158 60"/><path class="arrow" d="M290 60 L 308 60"/><path class="arrow" d="M440 60 L 458 60"/>
+      <text class="lbl" x="670" y="65" text-anchor="middle">✕ el público no ve nada</text>
+
+      <text class="tb" x="20" y="125">Modelo Bitcoin</text>
+      <rect class="box" x="20" y="140" width="120" height="40" rx="6"/><text class="t" x="80" y="165" text-anchor="middle">Identidades</text>
+      <rect class="box" x="160" y="140" width="130" height="40" rx="6"/><text class="t" x="225" y="165" text-anchor="middle">Transacciones</text>
+      <rect class="box-acc" x="760" y="140" width="120" height="40" rx="6"/><text class="t" x="820" y="165" text-anchor="middle">Público</text>
+      <path class="arrow-acc" d="M290 160 L 758 160"/>
+      <text class="lbl" x="150" y="165" text-anchor="middle">✕</text>
+      <text class="lbl" x="520" y="152" text-anchor="middle">todas las tx son públicas, pero sin nombres</text>
+    </svg>
+    <div class="cols">
+      <div>
+        <p>Como la cadena es pública, la privacidad viene de <strong>romper el vínculo entre identidad y clave pública</strong>. El paper recomienda usar <strong>un par de claves nuevo para cada transacción</strong>.</p>
+        <p>Pero reconoce un límite: las tx con <strong>varias entradas</strong> revelan que esas direcciones tienen el mismo dueño (heurística <em>common-input-ownership</em>).</p>
+      </div>
+      <div class="card">
+        <h3>🔎 Enlace con informática forense</h3>
+        <p>El análisis de blockchain explota exactamente esto:</p>
+        <ul class="small">
+          <li><strong>Clustering</strong> de direcciones por entradas comunes y por detección de la salida de <em>cambio</em>.</li>
+          <li>Cruce con <strong>exchanges</strong> que aplican KYC → la identidad real reaparece en la frontera dinero fiat ↔ BTC.</li>
+          <li>Metadatos de red (IP del nodo que difunde primero), reutilización de direcciones, importes y horarios.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Cálculos de seguridad">
+    <p class="kicker">§11 · Calculations</p>
+    <h2>¿Cuántas confirmaciones son «seguras»?</h2>
+    <div class="cols">
+      <div>
+        <p>Escenario: el atacante paga al comerciante y, en secreto, mina una cadena alternativa donde ese dinero vuelve a él. Quiere que su cadena supere a la honesta.</p>
+        <ul class="small">
+          <li><em>p</em> = probabilidad de que el siguiente bloque lo encuentre un nodo honesto; <em>q</em> = 1 − <em>p</em> = la del atacante.</li>
+          <li>Es una <strong>ruina del jugador</strong> / paseo aleatorio: la probabilidad de recuperar un retraso de <em>z</em> bloques es</li>
+        </ul>
+        <div class="formula">q<sub>z</sub> = 1 si p ≤ q &nbsp;&nbsp;·&nbsp;&nbsp; q<sub>z</sub> = (q/p)<sup>z</sup> si p &gt; q</div>
+        <p class="small">Mientras el comerciante espera <em>z</em> bloques, el progreso del atacante sigue una <strong>Poisson</strong> de media λ = z·q/p. Combinando:</p>
+        <div class="formula">P = 1 − Σ<sub>k=0..z</sub> &nbsp;(λ<sup>k</sup> e<sup>−λ</sup> / k!) · (1 − (q/p)<sup>z−k</sup>)</div>
+        <p class="small muted">Decae <strong>exponencialmente</strong> con z si q &lt; ½. Si q ≥ ½, P = 1 siempre.</p>
+      </div>
+      <div class="card">
+        <h3>Calculadora (código del §11 en JS)</h3>
+        <div class="row">
+          <div>
+            <label for="calcQ">q = potencia del atacante</label>
+            <input type="number" id="calcQ" value="0.1" min="0" max="0.99" step="0.05">
+          </div>
+          <div>
+            <label for="calcZ">z = confirmaciones</label>
+            <input type="number" id="calcZ" value="6" min="0" max="200" step="1">
+          </div>
+        </div>
+        <label>P(el atacante alcanza a la cadena honesta)</label>
+        <div class="hash" id="calcOut" style="font-size:1.1em">—</div>
+        <label>z mínimo para P &lt; 0,1 % según q</label>
+        <table id="calcTable"></table>
+        <p class="muted small" style="margin-top:.6rem">Compara con la tabla del paper (pág. 8): q = 0,10 → z = 5; q = 0,30 → z = 24; q = 0,45 → z = 340.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Ataque del 51 %">
+    <p class="kicker">§11 · Límites del atacante</p>
+    <h2>¿Qué puede hacer alguien con más del 50 % del hashrate?</h2>
+    <div class="cols">
+      <div class="card warn">
+        <h3>Sí puede</h3>
+        <ul>
+          <li><strong>Doble gasto</strong> de <em>sus propias</em> monedas: revertir pagos que él hizo reorganizando la cadena.</li>
+          <li><strong>Censurar</strong> transacciones: no incluirlas y huérfanar los bloques ajenos que sí las incluyan.</li>
+          <li>Impedir que otros mineros cobren recompensas.</li>
+        </ul>
+      </div>
+      <div class="card good">
+        <h3>No puede</h3>
+        <ul>
+          <li><strong>Gastar monedas ajenas</strong>: necesitaría la clave privada para firmar.</li>
+          <li><strong>Crear dinero de la nada</strong> o subirse la recompensa: los nodos rechazarían el bloque por inválido.</li>
+          <li>Cambiar las reglas del protocolo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Matiz importante:</strong> la PoW decide <em>el orden</em>, pero son los <strong>nodos completos</strong> los que deciden <em>qué es válido</em>. Un bloque con muchísimo trabajo detrás pero con una transacción inválida se descarta igual. Por eso el paper insiste: «nodes accept the block only if all transactions in it are valid».
+    </div>
+  </section>
+
+  <!-- 19 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Más allá del paper">
+    <p class="kicker">Después de 2008</p>
+    <h2>Lo que el whitepaper no cuenta</h2>
+    <div class="cols">
+      <div>
+        <h3>Bitcoin Script</h3>
+        <p>Las condiciones de gasto de una salida son un pequeño programa en un lenguaje de <strong>pila</strong>, deliberadamente <strong>no Turing-completo</strong> (sin bucles). El caso típico, P2PKH:</p>
+        <pre class="hash" style="white-space:pre-wrap">scriptSig:    &lt;firma&gt; &lt;clavePública&gt;
+scriptPubKey: OP_DUP OP_HASH160 &lt;hashClave&gt;
+              OP_EQUALVERIFY OP_CHECKSIG</pre>
+        <p class="small">Se ejecuta <code>scriptSig</code> y luego <code>scriptPubKey</code>: duplica la clave, la hashea, comprueba que coincide con la dirección y verifica la firma. Permite también multifirma (<em>m-de-n</em>) y bloqueos temporales.</p>
+      </div>
+      <div>
+        <table>
+          <tr><th>Mejora</th><th>Qué aporta</th></tr>
+          <tr><td><strong>SegWit</strong> (2017)</td><td>Saca las firmas del cálculo del <code>txid</code> (arregla la maleabilidad) y amplía la capacidad efectiva del bloque.</td></tr>
+          <tr><td><strong>Lightning Network</strong></td><td>Canales de pago fuera de la cadena; solo se publican apertura y cierre. Pagos instantáneos y micropagos (el objetivo de §1).</td></tr>
+          <tr><td><strong>Taproot</strong> (2021)</td><td>Firmas Schnorr (agregables) y scripts complejos que, si todos cooperan, parecen un pago simple.</td></tr>
+          <tr><td><strong>Soft / hard forks</strong></td><td>Cambios de reglas compatibles hacia atrás (soft) o no (hard), que dividen la red si no hay consenso.</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Resumen">
+    <p class="kicker">§12 · Conclusion</p>
+    <h2>Resumen: cada problema, su mecanismo</h2>
     <table>
-      <thead>
-        <tr><th>Qué cambiar</th><th>Dónde</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Textos y secciones</td><td><code>index.html</code></td></tr>
-        <tr><td>Colores y tipografía</td><td>Variables CSS al inicio de <code>css/style.css</code></td></tr>
-        <tr><td>Logo y favicon</td><td><code>assets/</code></td></tr>
-        <tr><td>Destino del formulario</td><td>Atributo <code>action</code> del <code>&lt;form&gt;</code> en <code>index.html</code></td></tr>
-      </tbody>
+      <tr><th>Problema</th><th>Mecanismo</th><th>§</th></tr>
+      <tr><td>¿Quién es dueño de una moneda?</td><td>Cadena de <strong>firmas digitales</strong>; las salidas solo se gastan con la clave privada.</td><td>2, 9</td></tr>
+      <tr><td>¿Qué pago fue primero? (doble gasto)</td><td>Historial público y ordenado: <strong>bloques encadenados por hash</strong>.</td><td>3</td></tr>
+      <tr><td>¿Quién decide el orden sin autoridad?</td><td><strong>Prueba de trabajo</strong> + regla de la cadena con más trabajo.</td><td>4, 5</td></tr>
+      <tr><td>Identidades falsas (Sybil)</td><td>Se vota con CPU, no con IPs.</td><td>4</td></tr>
+      <tr><td>¿Por qué ser honesto?</td><td><strong>Recompensa + comisiones</strong>; atacar devalúa lo que tienes.</td><td>6</td></tr>
+      <tr><td>Crecimiento del almacenamiento</td><td><strong>Árboles de Merkle</strong> y poda.</td><td>7</td></tr>
+      <tr><td>Clientes ligeros</td><td><strong>SPV</strong> con pruebas de Merkle de tamaño O(log n).</td><td>8</td></tr>
+      <tr><td>Privacidad con cadena pública</td><td>Pseudónimos: claves nuevas por transacción.</td><td>10</td></tr>
+      <tr><td>¿Cuándo es irreversible un pago?</td><td>La probabilidad de ataque cae <strong>exponencialmente</strong> con las confirmaciones (si q &lt; ½).</td><td>11</td></tr>
     </table>
+    <div class="quote">«The network is robust in its unstructured simplicity.» <cite>— §12</cite></div>
+  </section>
 
-    <h2>🛠️ Tecnologías</h2>
-    <ul>
-      <li>HTML5</li>
-      <li>CSS3 (Flexbox, Grid, variables CSS)</li>
-      <li>JavaScript (ES6+)</li>
-      <li>GitHub Pages</li>
-    </ul>
+  <!-- 21 ─────────────────────────────────────────── -->
+  <section class="slide" data-title="Repaso y referencias">
+    <p class="kicker">Autoevaluación</p>
+    <h2>Preguntas de repaso</h2>
+    <div class="cols">
+      <div>
+        <details>
+          <summary>¿Por qué las firmas digitales por sí solas no evitan el doble gasto?</summary>
+          <p class="small">Porque el propietario puede firmar dos transacciones válidas que gastan la misma salida. Las firmas prueban <em>autoría</em>, no <em>orden</em>. Hace falta un historial acordado por todos.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa si cambio una transacción de hace 10 bloques?</summary>
+          <p class="small">Cambia la raíz de Merkle → cambia el hash de ese bloque → deja de cumplir el objetivo y rompe el enlace del siguiente. Hay que rehacer la PoW de 11 bloques y además alcanzar a la red honesta.</p>
+        </details>
+        <details>
+          <summary>¿Por qué PoW y no «un nodo, un voto»?</summary>
+          <p class="small">Porque crear nodos/identidades es gratis (Sybil). La potencia de cálculo es un recurso físico y costoso.</p>
+        </details>
+        <details>
+          <summary>Si el hashrate se duplica de golpe, ¿qué ocurre?</summary>
+          <p class="small">Los bloques salen cada ~5 min hasta el siguiente ajuste (cada 2016 bloques), que reducirá el objetivo a la mitad (dificultad ×2).</p>
+        </details>
+        <details>
+          <summary>¿Puede un atacante con el 60 % robar tus bitcoins?</summary>
+          <p class="small">No. Sin tu clave privada no puede firmar un gasto válido. Puede revertir sus propios pagos y censurar transacciones.</p>
+        </details>
+        <details>
+          <summary>¿Cuántos hashes necesita un cliente SPV para un bloque de 1 000 tx?</summary>
+          <p class="small">⌈log₂ 1000⌉ = 10 hashes de la rama de Merkle, más las cabeceras de 80 bytes.</p>
+        </details>
+      </div>
+      <div class="card">
+        <h3>Referencias</h3>
+        <ul class="small">
+          <li>S. Nakamoto, <em>Bitcoin: A Peer-to-Peer Electronic Cash System</em>, 2008. <a href="./bitcoin.pdf" target="_blank" rel="noopener">bitcoin.pdf (copia local)</a> · <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">bitcoin.org</a></li>
+          <li>A. Back, <em>Hashcash – A Denial of Service Counter-Measure</em>, 2002.</li>
+          <li>R. C. Merkle, <em>Protocols for Public Key Cryptosystems</em>, 1980.</li>
+          <li>S. Haber, W. S. Stornetta, <em>How to Time-Stamp a Digital Document</em>, 1991.</li>
+          <li>A. Narayanan et al., <em>Bitcoin and Cryptocurrency Technologies</em>, Princeton University Press, 2016.</li>
+          <li>A. Antonopoulos, <em>Mastering Bitcoin</em>, O'Reilly.</li>
+          <li>Documentación para desarrolladores: <a href="https://developer.bitcoin.org" target="_blank" rel="noopener">developer.bitcoin.org</a></li>
+        </ul>
+        <p class="muted small">SHA-256 del PDF incluido: <span class="mono" style="word-break:break-all">b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553</span></p>
+      </div>
+    </div>
+  </section>
 
-    <h2>🗺️ Roadmap</h2>
-    <ul class="tasks">
-      <li class="done">Estructura base y hero</li>
-      <li class="todo">Sección de precios</li>
-      <li class="todo">Testimonios</li>
-      <li class="todo">Analítica respetuosa con la privacidad (p. ej. Plausible)</li>
-      <li class="todo">Dominio propio</li>
-    </ul>
+</main>
 
-    <h2>📄 Licencia</h2>
-    <p>Distribuido bajo licencia MIT. Consulta <a href="./LICENSE"><code>LICENSE</code></a> para más información.</p>
+<nav class="bar" aria-label="Navegación de diapositivas">
+  <button class="ghost" id="prevBtn" aria-label="Anterior">←</button>
+  <span class="counter" id="counter">1 / 1</span>
+  <button class="ghost" id="nextBtn" aria-label="Siguiente">→</button>
+  <div class="progress"><div id="progress"></div></div>
+  <span class="title" id="slideTitle"></span>
+</nav>
 
-    <h2>📬 Contacto</h2>
-    <p>
-      <strong>Tu nombre</strong>: <a href="https://github.com/TU-USUARIO">@tu-usuario</a> · tu@email.com
-    </p>
-  </main>
+<script>
+/* ================= SHA-256 (JS puro, sin dependencias) ================= */
+const SHA_K = [], SHA_H0 = [];
+(function () {
+  const isPrime = n => { for (let f = 2; f * f <= n; f++) if (n % f === 0) return false; return true; };
+  const frac = x => ((x - Math.floor(x)) * 4294967296) | 0;
+  for (let n = 2, c = 0; c < 64; n++) {
+    if (!isPrime(n)) continue;
+    if (c < 8) SHA_H0[c] = frac(Math.pow(n, 1 / 2));
+    SHA_K[c] = frac(Math.pow(n, 1 / 3));
+    c++;
+  }
+})();
+const _enc = new TextEncoder();
+const _w = new Int32Array(64);
+function sha256(str) {
+  const bytes = _enc.encode(str);
+  const len = bytes.length;
+  const total = Math.ceil((len + 9) / 64) * 64;
+  const m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80;
+  const dv = new DataView(m.buffer);
+  const bits = len * 8;
+  dv.setUint32(total - 8, Math.floor(bits / 4294967296));
+  dv.setUint32(total - 4, bits >>> 0);
+  let h0 = SHA_H0[0], h1 = SHA_H0[1], h2 = SHA_H0[2], h3 = SHA_H0[3],
+      h4 = SHA_H0[4], h5 = SHA_H0[5], h6 = SHA_H0[6], h7 = SHA_H0[7];
+  const w = _w;
+  for (let i = 0; i < total; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getInt32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const x = w[t - 15], y = w[t - 2];
+      const s0 = (x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3);
+      const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let t = 0; t < 64; t++) {
+      const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[t] + w[t]) | 0;
+      const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+/* ======================================================================= */
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/* ---------- Navegación ---------- */
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+function show(i) {
+  current = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('active', k === current));
+  $('counter').textContent = (current + 1) + ' / ' + slides.length;
+  $('progress').style.width = ((current + 1) / slides.length * 100) + '%';
+  $('slideTitle').textContent = slides[current].dataset.title || '';
+  if (location.hash !== '#' + (current + 1)) history.replaceState(null, '', '#' + (current + 1));
+  slides[current].scrollTop = 0;
+}
+$('prevBtn').onclick = () => show(current - 1);
+$('nextBtn').onclick = () => show(current + 1);
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 60) show(current + (dx < 0 ? 1 : -1));
+  touchX = null;
+});
+window.addEventListener('hashchange', () => show(parseInt(location.hash.slice(1), 10) - 1 || 0));
+
+// Índice automático
+slides.forEach((s, k) => {
+  if (k < 2) return;
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = '#' + (k + 1);
+  a.textContent = s.dataset.title;
+  li.appendChild(a);
+  $('agenda').appendChild(li);
+});
+
+/* ---------- Demo hash ---------- */
+let prevHash = null;
+function renderHash() {
+  const h = sha256($('hashIn').value);
+  $('hashOut').innerHTML = prevHash
+    ? h.split('').map((c, i) => c !== prevHash[i] ? '<span class="diff">' + c + '</span>' : c).join('')
+    : h;
+  prevHash = h;
+}
+$('hashIn').addEventListener('input', renderHash);
+renderHash();
+
+/* ---------- Demo minería ---------- */
+function fmtHash(h, zeros) {
+  let n = 0; while (n < h.length && h[n] === '0') n++;
+  const ok = Math.min(n, zeros);
+  return '<span class="z">' + h.slice(0, ok) + '</span>' + h.slice(ok);
+}
+function mine(data, zeros, onDone, onProgress) {
+  const prefix = '0'.repeat(zeros);
+  let nonce = 0;
+  const t0 = performance.now();
+  (function step() {
+    const end = nonce + 20000;
+    for (; nonce < end; nonce++) {
+      const h = sha256(data + nonce);
+      if (h.startsWith(prefix)) { onDone(nonce, h, performance.now() - t0); return; }
+    }
+    if (onProgress) onProgress(nonce);
+    setTimeout(step, 0);
+  })();
+}
+let mining = false;
+$('powBtn').onclick = () => {
+  if (mining) return;
+  mining = true;
+  const zeros = +$('powDiff').value;
+  $('powBtn').textContent = 'Minando…';
+  $('powHash').textContent = '…';
+  mine($('powData').value, zeros, (nonce, h, ms) => {
+    $('powStats').textContent = 'nonce = ' + nonce.toLocaleString('es-ES') + ' · ' +
+      (nonce + 1).toLocaleString('es-ES') + ' intentos · ' + (ms / 1000).toFixed(2) + ' s';
+    $('powHash').innerHTML = fmtHash(h, zeros);
+    $('powBtn').textContent = '⛏ Minar';
+    mining = false;
+  }, n => { $('powStats').textContent = n.toLocaleString('es-ES') + ' intentos…'; });
+};
+
+/* ---------- Demo cadena ---------- */
+const CHAIN_ZEROS = 3;
+const GENESIS_PREV = '0'.repeat(64);
+const chain = [
+  { data: 'Coinbase: 50 BTC → Alice' },
+  { data: 'Alice → Bob: 10 BTC' },
+  { data: 'Bob → Carol: 3 BTC' }
+];
+function blockInput(i) { return i + '|' + chain[i].prev + '|' + chain[i].data + '|'; }
+function recompute() {
+  for (let i = 0; i < chain.length; i++) {
+    chain[i].prev = i === 0 ? GENESIS_PREV : chain[i - 1].hash;
+    chain[i].hash = sha256(blockInput(i) + chain[i].nonce);
+  }
+}
+function isValid(i) {
+  const b = chain[i];
+  const powOk = b.hash.startsWith('0'.repeat(CHAIN_ZEROS));
+  return powOk && (i === 0 || isValid(i - 1));
+}
+function renderChain() {
+  recompute();
+  chain.forEach((b, i) => {
+    const el = $('blk' + i);
+    const ok = isValid(i);
+    el.classList.toggle('invalid', !ok);
+    el.querySelector('.status').textContent = ok ? '✓ válido' : '✕ inválido';
+    el.querySelector('.nonce').textContent = b.nonce;
+    el.querySelector('.prev').textContent = b.prev.slice(0, 24) + '…';
+    el.querySelector('.bh').innerHTML = fmtHash(b.hash, CHAIN_ZEROS);
+  });
+}
+function buildChain() {
+  const root = $('chain');
+  chain.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'block';
+    div.id = 'blk' + i;
+    div.innerHTML =
+      '<h3><span>Bloque ' + (i + 1) + '</span><span class="status"></span></h3>' +
+      '<label>Datos</label><textarea rows="2">' + esc(b.data) + '</textarea>' +
+      '<label>Hash anterior</label><div class="hash prev"></div>' +
+      '<label>Nonce</label><div class="hash nonce"></div>' +
+      '<label>Hash</label><div class="hash bh"></div>' +
+      '<div style="margin-top:.6rem"><button>⛏ Minar este bloque</button></div>';
+    div.querySelector('textarea').addEventListener('input', e => { chain[i].data = e.target.value; renderChain(); });
+    div.querySelector('button').onclick = e => {
+      const btn = e.target;
+      btn.textContent = 'Minando…';
+      recompute();
+      mine(blockInput(i), CHAIN_ZEROS, nonce => {
+        chain[i].nonce = nonce;
+        btn.textContent = '⛏ Minar este bloque';
+        renderChain();
+      });
+    };
+    root.appendChild(div);
+  });
+}
+// Minado inicial síncrono (3 ceros ≈ 4 096 intentos de media por bloque)
+for (let i = 0; i < chain.length; i++) {
+  chain[i].prev = i === 0 ? GENESIS_PREV : chain[i - 1].hash;
+  let n = 0;
+  while (!sha256(blockInput(i) + n).startsWith('0'.repeat(CHAIN_ZEROS))) n++;
+  chain[i].nonce = n;
+  chain[i].hash = sha256(blockInput(i) + n);
+}
+buildChain();
+renderChain();
+
+/* ---------- Calculadora §11 (traducción directa del código C del paper) ---------- */
+function attackerSuccessProbability(q, z) {
+  const p = 1 - q;
+  if (q >= p) return 1;
+  const lambda = z * (q / p);
+  let sum = 1;
+  for (let k = 0; k <= z; k++) {
+    let poisson = Math.exp(-lambda);
+    for (let i = 1; i <= k; i++) poisson *= lambda / i;
+    sum -= poisson * (1 - Math.pow(q / p, z - k));
+  }
+  return Math.max(0, sum);
+}
+function renderCalc() {
+  const q = Math.min(0.99, Math.max(0, parseFloat($('calcQ').value) || 0));
+  const z = Math.min(500, Math.max(0, parseInt($('calcZ').value, 10) || 0));
+  const P = attackerSuccessProbability(q, z);
+  $('calcOut').textContent = 'P = ' + (P < 1e-4 && P > 0 ? P.toExponential(3) : P.toFixed(7)) +
+    (q >= 0.5 ? '  (con q ≥ 0,5 el atacante siempre acaba ganando)' : '');
+}
+(function buildTable() {
+  const qs = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45];
+  let html = '<tr><th>q</th>' + qs.map(q => '<th class="num">' + q.toFixed(2).replace('.', ',') + '</th>').join('') + '</tr><tr><th>z</th>';
+  html += qs.map(q => { let z = 0; while (attackerSuccessProbability(q, z) >= 0.001) z++; return '<td class="num">' + z + '</td>'; }).join('');
+  $('calcTable').innerHTML = html + '</tr>';
+})();
+$('calcQ').addEventListener('input', renderCalc);
+$('calcZ').addEventListener('input', renderCalc);
+renderCalc();
+
+show(parseInt(location.hash.slice(1), 10) - 1 || 0);
+</script>
 </body>
 </html>
