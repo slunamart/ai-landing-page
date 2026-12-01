@@ -37,4 +37,158 @@
       padding: 2rem 1.25rem 4rem;
     }
     h1, h2 {
-      border-bottom: 1px solid
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .3em;
+    }
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.5rem; margin-top: 2.2rem; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+    code {
+      background: var(--code-bg);
+      padding: .15em .4em;
+      border-radius: 6px;
+      font-size: .9em;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: .5rem 1rem;
+      border-left: 4px solid var(--border);
+      color: var(--muted);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1rem 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: .5rem .8rem;
+      text-align: left;
+    }
+    th { background: var(--code-bg); }
+    ul.tasks { list-style: none; padding-left: 0; }
+    ul.tasks li::before { margin-right: .5rem; }
+    ul.tasks li.done::before { content: "☑"; }
+    ul.tasks li.todo::before { content: "☐"; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Landing Page</h1>
+
+    <p>
+      Landing page estática para presentar <strong>[Nombre del producto]</strong>,
+      una herramienta de IA que [qué hace en una frase: p. ej. "resume documentos largos en segundos"].
+    </p>
+
+    <p>
+      🔗 <strong>Demo en vivo:</strong>
+      <a href="https://TU-USUARIO.github.io/ai-landing-page/">https://TU-USUARIO.github.io/ai-landing-page/</a>
+    </p>
+
+    <p><img src="./assets/screenshot.png" alt="Captura de la landing"></p>
+
+    <hr>
+
+    <h2>✨ Características</h2>
+    <ul>
+      <li><strong>Diseño responsive</strong>: se adapta a móvil, tablet y escritorio.</li>
+      <li><strong>Sin dependencias</strong>: HTML, CSS y JavaScript puros, sin frameworks ni build.</li>
+      <li><strong>Rápida</strong>: carga en menos de 1 s y obtiene una buena puntuación en Lighthouse.</li>
+      <li><strong>Modo claro / oscuro</strong> según la preferencia del sistema.</li>
+      <li><strong>Formulario de contacto</strong> (vía <a href="https://formspree.io">Formspree</a> o similar).</li>
+    </ul>
+
+    <h2>🗂️ Estructura del proyecto</h2>
+<pre><code>ai-landing-page/
+├── index.html          # Página principal
+├── css/
+│   └── style.css       # Estilos
+├── js/
+│   └── main.js         # Interacciones (menú, scroll, formulario)
+├── assets/
+│   ├── logo.svg
+│   ├── favicon.ico
+│   └── screenshot.png
+├── .nojekyll           # Evita que GitHub Pages procese el sitio con Jekyll
+└── README.md</code></pre>
+
+    <h2>🚀 Ver en local</h2>
+    <p>
+      No hace falta instalar nada. Clona el repo y abre <code>index.html</code>, o levanta un servidor
+      local para que las rutas se comporten igual que en producción:
+    </p>
+<pre><code>git clone https://github.com/TU-USUARIO/ai-landing-page.git
+cd ai-landing-page
+
+# Opción A: Python
+python -m http.server 8000
+
+# Opción B: Node
+npx serve .</code></pre>
+    <p>Después abre <a href="http://localhost:8000">http://localhost:8000</a>.</p>
+
+    <h2>🌐 Despliegue en GitHub Pages</h2>
+    <ol>
+      <li>Ve a <strong>Settings → Pages</strong>.</li>
+      <li>En <em>Source</em> elige <strong>Deploy from a branch</strong> → rama <code>main</code> → carpeta <code>/ (root)</code>.</li>
+      <li>Guarda. En uno o dos minutos la web estará en <code>https://TU-USUARIO.github.io/ai-landing-page/</code>.</li>
+    </ol>
+    <p>Cada <code>git push</code> a <code>main</code> vuelve a publicar la web automáticamente.</p>
+    <blockquote>
+      <strong>Nota:</strong> usa rutas relativas (<code>./css/style.css</code>) y no absolutas
+      (<code>/css/style.css</code>), porque el sitio cuelga de <code>/ai-landing-page/</code>
+      y no de la raíz del dominio.
+    </blockquote>
+
+    <h2>🎨 Personalización</h2>
+    <table>
+      <thead>
+        <tr><th>Qué cambiar</th><th>Dónde</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Textos y secciones</td><td><code>index.html</code></td></tr>
+        <tr><td>Colores y tipografía</td><td>Variables CSS al inicio de <code>css/style.css</code></td></tr>
+        <tr><td>Logo y favicon</td><td><code>assets/</code></td></tr>
+        <tr><td>Destino del formulario</td><td>Atributo <code>action</code> del <code>&lt;form&gt;</code> en <code>index.html</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>🛠️ Tecnologías</h2>
+    <ul>
+      <li>HTML5</li>
+      <li>CSS3 (Flexbox, Grid, variables CSS)</li>
+      <li>JavaScript (ES6+)</li>
+      <li>GitHub Pages</li>
+    </ul>
+
+    <h2>🗺️ Roadmap</h2>
+    <ul class="tasks">
+      <li class="done">Estructura base y hero</li>
+      <li class="todo">Sección de precios</li>
+      <li class="todo">Testimonios</li>
+      <li class="todo">Analítica respetuosa con la privacidad (p. ej. Plausible)</li>
+      <li class="todo">Dominio propio</li>
+    </ul>
+
+    <h2>📄 Licencia</h2>
+    <p>Distribuido bajo licencia MIT. Consulta <a href="./LICENSE"><code>LICENSE</code></a> para más información.</p>
+
+    <h2>📬 Contacto</h2>
+    <p>
+      <strong>Tu nombre</strong>: <a href="https://github.com/TU-USUARIO">@tu-usuario</a> · tu@email.com
+    </p>
+  </main>
+</body>
+</html>
